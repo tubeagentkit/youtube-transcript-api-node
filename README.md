@@ -142,7 +142,7 @@ The same API from a shell: `npm install -g @tubeagentkit/cli`, then `gyt login` 
 
 ## Getting an API key
 
-Every request needs an API key. New accounts get **100 free credits, no card required** - grab one at [getyoutubetranscript.com](https://getyoutubetranscript.com).
+Every request needs an API key. Get one at [getyoutubetranscript.com](https://getyoutubetranscript.com). See [pricing](https://getyoutubetranscript.com/pricing) for plans and credits.
 
 Prefer to do it in code? Use the self-serve signup flow, which sends a 6-digit email OTP and hands back a key once verified:
 
