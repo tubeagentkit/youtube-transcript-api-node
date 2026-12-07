@@ -47,7 +47,8 @@ describe.skipIf(!apiKey)("live integration", () => {
     expect(typeof data.topup_credits_left).toBe("number");
     expect(data.total_credits_left).toBe(data.plan_credits_left + data.topup_credits_left);
     expect(typeof data.rate_limit_per_minute).toBe("number");
-    expect(["free", "monthly", "yearly"]).toContain(data.plan);
+    expect(typeof data.plan).toBe("string");
+    expect(data.plan.length).toBeGreaterThan(0);
   });
 
   it.skipIf(!runPaid)(

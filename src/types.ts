@@ -681,7 +681,8 @@ export interface CreditsData {
   topup_credits_left: number;
   /** plan_credits_left + topup_credits_left - check this, not plan_credits_left alone, for the real spendable balance. */
   total_credits_left: number;
-  plan: "free" | "monthly" | "yearly";
+  /** The key owner's plan slug, e.g. "free", "monthly", "starter" or "lifetime". New plans can appear, so don't treat this as a closed list. */
+  plan: string;
   rate_limit_per_minute: number;
   [key: string]: unknown;
 }
