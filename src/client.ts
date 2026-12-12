@@ -146,7 +146,7 @@ export class GetYouTubeTranscript {
   constructor(options: GetYouTubeTranscriptOptions) {
     if (!options?.apiKey) {
       throw new Error(
-        "GetYouTubeTranscript: an `apiKey` is required. Get a free key at https://getyoutubetranscript.com",
+        "GetYouTubeTranscript: an `apiKey` is required. Create one at https://getyoutubetranscript.com/dashboard, or call signup() then verifySignup() to create an account and key by email.",
       );
     }
     this.apiKey = options.apiKey;

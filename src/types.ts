@@ -773,7 +773,7 @@ export interface VerifySignupResponse {
 // ---------------------------------------------------------------------------
 
 export interface GetYouTubeTranscriptOptions {
-  /** Your API key, e.g. `sk_live_...`. Get one free at https://getyoutubetranscript.com */
+  /** Your API key, e.g. `sk_live_...`. Create one at https://getyoutubetranscript.com/dashboard, or call `signup()` then `verifySignup()` to create an account and key by email. */
   apiKey: string;
   /** Override the API base URL. Defaults to `https://getyoutubetranscript.com/api/v1`. */
   baseUrl?: string;
