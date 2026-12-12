@@ -190,6 +190,14 @@ const { posts } = await client.listChannelPosts({ channel: "@mkbhd" });
 const { has_banner, banner, avatar } = await client.getChannelBanner({ channel: "@mkbhd" });
 console.log(banner?.largest);
 
+// A channel's About panel: exact lifetime views, video count, join date, country, links (1 credit)
+const about = await client.getChannelAbout({ channel: "@mkbhd" });
+console.log(about.total_views, about.videos, about.joined_date, about.country);
+
+// A channel's daily subscribers, views and video count (1 credit). Tracking starts the
+// first time anyone looks a channel up, so a new channel starts with an empty points list.
+const { tracking_since, points } = await client.getChannelHistory({ channel: "@mkbhd", days: 30 });
+
 // Videos YouTube suggests next to a video (1 credit)
 const { related } = await client.getRelatedVideos({ v: "dQw4w9WgXcQ" });
 
@@ -280,6 +288,8 @@ try {
 | `listChannelPlaylists(params)` | `GET /channel/playlists` | 1 |
 | `listChannelPosts(params)` | `GET /channel/posts` | 1 |
 | `getChannelBanner(params)` | `GET /channel/banner` | 1 |
+| `getChannelAbout(params)` | `GET /channel/about` | 1 |
+| `getChannelHistory(params)` | `GET /channel/history` (optional `days`, 1-3650) | 1 |
 | `getRelatedVideos(params)` | `GET /video/related` | 1 |
 | `getVideoDislikes(params)` | `GET /video/dislikes` (estimates) | 1 |
 | `getVideoDetails(params)` | `GET /video` | 1 |

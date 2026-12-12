@@ -4,7 +4,9 @@ import type {
   ApiSuccessBody,
   BatchData,
   BatchItem,
+  ChannelAboutData,
   ChannelBannerData,
+  ChannelHistoryData,
   ChannelLatestData,
   ChannelPageParams,
   ChannelPlaylistsData,
@@ -15,7 +17,9 @@ import type {
   WaitForTranscriptOptions,
   ChannelVideosData,
   CreditsData,
+  GetChannelAboutParams,
   GetChannelBannerParams,
+  GetChannelHistoryParams,
   GetChannelLatestParams,
   GetPlaylistParams,
   GetRelatedVideosParams,
@@ -442,6 +446,28 @@ export class GetYouTubeTranscript {
   /** A channel's banner (original, largest and every crop size) and avatar. 1 credit. */
   getChannelBanner(params: GetChannelBannerParams): Promise<ChannelBannerData> {
     return this.get<ChannelBannerData>("/channel/banner", { channel: params.channel });
+  }
+
+  /**
+   * A channel's About panel: exact lifetime views, exact video count,
+   * subscribers, join date, country and links. An unknown channel is a 404
+   * and is not charged. 1 credit.
+   */
+  getChannelAbout(params: GetChannelAboutParams): Promise<ChannelAboutData> {
+    return this.get<ChannelAboutData>("/channel/about", { channel: params.channel });
+  }
+
+  /**
+   * A channel's daily subscribers, total views and video count, oldest first.
+   * Tracking starts the first time anyone looks a channel up, so a new
+   * channel returns an empty `points` list and fills in one point per day
+   * from then on. 1 credit.
+   */
+  getChannelHistory(params: GetChannelHistoryParams): Promise<ChannelHistoryData> {
+    return this.get<ChannelHistoryData>("/channel/history", {
+      channel: params.channel,
+      days: params.days,
+    });
   }
 
   /** The videos YouTube suggests next to a video. 1 credit. */

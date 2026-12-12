@@ -497,6 +497,72 @@ export interface ChannelBannerData {
 }
 
 // ---------------------------------------------------------------------------
+// GET /channel/about (1 credit)
+// ---------------------------------------------------------------------------
+
+export interface GetChannelAboutParams {
+  /** Channel @handle, URL, or UC... id. */
+  channel: string;
+}
+
+export interface ChannelLink {
+  title: string;
+  url: string;
+}
+
+export interface ChannelAboutData {
+  channel_id: string;
+  /** "@mkbhd", or empty when the channel has no handle. */
+  handle: string;
+  /** Subscriber count as a number (YouTube rounds it, e.g. 21500000). null when hidden. */
+  subscribers: number | null;
+  /** Exact lifetime views. null when hidden. */
+  total_views: number | null;
+  /** Exact number of videos. null when hidden. */
+  videos: number | null;
+  /** Join date as YYYY-MM-DD, as YouTube shows it in UTC. null when it could not be read. */
+  joined_date: string | null;
+  /** The join date as YouTube wrote it, e.g. "Joined Mar 21, 2008". */
+  joined_text: string;
+  /** Country name as YouTube shows it, e.g. "United States". Empty when the channel set none. */
+  country: string;
+  /** The links on the About panel. */
+  links: ChannelLink[];
+  [key: string]: unknown;
+}
+
+// ---------------------------------------------------------------------------
+// GET /channel/history (1 credit)
+// ---------------------------------------------------------------------------
+
+export interface GetChannelHistoryParams {
+  /** Channel @handle, URL, or UC... id. */
+  channel: string;
+  /** How many days back to return, 1-3650. Defaults to 365 server-side. */
+  days?: number;
+}
+
+export interface ChannelHistoryPoint {
+  /** UTC day, YYYY-MM-DD. */
+  date: string;
+  subscribers: number | null;
+  total_views: number | null;
+  videos: number | null;
+}
+
+export interface ChannelHistoryData {
+  channel_id: string;
+  /** First day (YYYY-MM-DD, UTC) with numbers. null when the channel was never looked up before this call. */
+  tracking_since: string | null;
+  /**
+   * One point per UTC day, oldest first. Empty for a channel this call
+   * started tracking; a point is added each day from then on.
+   */
+  points: ChannelHistoryPoint[];
+  [key: string]: unknown;
+}
+
+// ---------------------------------------------------------------------------
 // GET /video/related (1 credit)
 // ---------------------------------------------------------------------------
 

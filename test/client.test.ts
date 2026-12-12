@@ -282,6 +282,67 @@ describe("channel and video endpoints: playlists, posts, banner, related, dislik
     expect(result.banner).toBeUndefined();
   });
 
+  it("getChannelAbout builds the URL and passes the response through", async () => {
+    const data = {
+      channel_id: "UCBJycsmduvYEL83R_U4JriQ",
+      handle: "@mkbhd",
+      subscribers: 21500000,
+      total_views: 5953634115,
+      videos: 1873,
+      joined_date: "2008-03-21",
+      joined_text: "Joined Mar 21, 2008",
+      country: "United States",
+      links: [{ title: "Twitter", url: "twitter.com/MKBHD" }],
+    };
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { success: true, data }));
+
+    const result = await client.getChannelAbout({ channel: "@mkbhd" });
+
+    expect(calledUrl()).toBe(`${BASE}/channel/about?channel=%40mkbhd`);
+    expect(fetchMock.mock.calls[0][1].method).toBe("GET");
+    expect(result).toEqual(data);
+  });
+
+  it("getChannelAbout surfaces a 404 for an unknown channel", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(404, { success: false, code: "TRANSCRIPT_NOT_FOUND", message: "Channel not found." }),
+    );
+
+    await expect(client.getChannelAbout({ channel: "@nobody" })).rejects.toMatchObject({
+      statusCode: 404,
+      code: "TRANSCRIPT_NOT_FOUND",
+    });
+  });
+
+  it("getChannelHistory sends channel and days and passes the points through", async () => {
+    const data = {
+      channel_id: "UCBJycsmduvYEL83R_U4JriQ",
+      tracking_since: "2026-12-12",
+      points: [{ date: "2026-12-12", subscribers: 21500000, total_views: 5953634115, videos: 1873 }],
+    };
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { success: true, data }));
+
+    const result = await client.getChannelHistory({ channel: "@mkbhd", days: 30 });
+
+    const url = new URL(calledUrl());
+    expect(url.pathname).toBe("/api/v1/channel/history");
+    expect(url.searchParams.get("channel")).toBe("@mkbhd");
+    expect(url.searchParams.get("days")).toBe("30");
+    expect(result).toEqual(data);
+  });
+
+  it("getChannelHistory leaves days out when not given and handles a new channel", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, { success: true, data: { channel_id: "UC1", tracking_since: null, points: [] } }),
+    );
+
+    const result = await client.getChannelHistory({ channel: "UC1" });
+
+    expect(calledUrl()).toBe(`${BASE}/channel/history?channel=UC1`);
+    expect(result.tracking_since).toBeNull();
+    expect(result.points).toEqual([]);
+  });
+
   it("getRelatedVideos builds the URL and passes the response through", async () => {
     const data = {
       video_id: "dQw4w9WgXcQ",
