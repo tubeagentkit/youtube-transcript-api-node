@@ -101,7 +101,7 @@ if (!data && job) {
 }
 ```
 
-A failed job throws its error (`AI_FAILED`, `AUDIO_UNAVAILABLE`); a timeout throws an `Error` naming the job id, and the job keeps running so you can poll it later. Other AI errors: `LIVE_STREAM` and `TOO_LONG` (422), `TOO_MANY_JOBS` (429, 5 already in progress), and `PAYMENT_REQUIRED` (402) with `err.creditsRequired` set to what the transcript needs.
+A failed job throws its error (`AI_FAILED`, `AUDIO_UNAVAILABLE`, or `UPSTREAM_UNAVAILABLE` when the audio could not be downloaded) and its credits are refunded; a timeout throws an `Error` naming the job id, and the job keeps running so you can poll it later. Other AI errors: `LIVE_STREAM` and `TOO_LONG` (422), `TOO_MANY_JOBS` (429, 5 already in progress), and `PAYMENT_REQUIRED` (402) with `err.creditsRequired` set to what the transcript needs.
 
 ### Batch: many videos at once
 
@@ -268,6 +268,8 @@ try {
   }
 }
 ```
+
+`UPSTREAM_UNAVAILABLE` (503, a temporary problem reaching YouTube) and `UPSTREAM_TIMEOUT` (504, YouTube did not answer within 25 seconds) are safe to retry with back-off. The API sends no `Retry-After` header for them, and they are never charged. The SDK does not retry for you.
 
 ## API coverage
 

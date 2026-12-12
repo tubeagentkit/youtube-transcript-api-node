@@ -239,7 +239,8 @@ export class GetYouTubeTranscript {
   /**
    * Status or result of an AI transcript job. Free. `data` is `null` while
    * the job is queued or running. A failed job throws its error (e.g.
-   * `AI_FAILED`, `AUDIO_UNAVAILABLE`); its credits are refunded.
+   * `AI_FAILED`, `AUDIO_UNAVAILABLE`, `UPSTREAM_UNAVAILABLE` (503)); its
+   * credits are refunded.
    */
   async getTranscriptJob(params: GetTranscriptJobParams): Promise<TranscriptJobResponse> {
     const { body } = await this.getRaw("/transcript/jobs", {
