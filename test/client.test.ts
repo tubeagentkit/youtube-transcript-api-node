@@ -331,16 +331,17 @@ describe("channel and video endpoints: playlists, posts, banner, related, dislik
     expect(result).toEqual(data);
   });
 
-  it("getChannelHistory leaves days out when not given and handles a new channel", async () => {
+  it("getChannelHistory leaves days out when not given (first lookup returns today's point)", async () => {
+    const point = { date: "2026-12-12", subscribers: 1000, total_views: 50000, videos: 12 };
     fetchMock.mockResolvedValueOnce(
-      jsonResponse(200, { success: true, data: { channel_id: "UC1", tracking_since: null, points: [] } }),
+      jsonResponse(200, { success: true, data: { channel_id: "UC1", tracking_since: "2026-12-12", points: [point] } }),
     );
 
     const result = await client.getChannelHistory({ channel: "UC1" });
 
     expect(calledUrl()).toBe(`${BASE}/channel/history?channel=UC1`);
-    expect(result.tracking_since).toBeNull();
-    expect(result.points).toEqual([]);
+    expect(result.tracking_since).toBe("2026-12-12");
+    expect(result.points).toEqual([point]);
   });
 
   it("getRelatedVideos builds the URL and passes the response through", async () => {

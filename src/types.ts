@@ -552,11 +552,12 @@ export interface ChannelHistoryPoint {
 
 export interface ChannelHistoryData {
   channel_id: string;
-  /** First day (YYYY-MM-DD, UTC) with numbers. null when the channel was never looked up before this call. */
+  /** First day (YYYY-MM-DD, UTC) with numbers. null only when no numbers are recorded. */
   tracking_since: string | null;
   /**
-   * One point per UTC day, oldest first. Empty for a channel this call
-   * started tracking; a point is added each day from then on.
+   * One point per UTC day, oldest first. For a channel not tracked before,
+   * this call records today's numbers as the first point; a point is added
+   * each day from then on.
    */
   points: ChannelHistoryPoint[];
   [key: string]: unknown;

@@ -195,7 +195,7 @@ const about = await client.getChannelAbout({ channel: "@mkbhd" });
 console.log(about.total_views, about.videos, about.joined_date, about.country);
 
 // A channel's daily subscribers, views and video count (1 credit). Tracking starts the
-// first time anyone looks a channel up, so a new channel starts with an empty points list.
+// first time anyone looks a channel up: for a new channel this call records today's numbers as the first point.
 const { tracking_since, points } = await client.getChannelHistory({ channel: "@mkbhd", days: 30 });
 
 // Videos YouTube suggests next to a video (1 credit)

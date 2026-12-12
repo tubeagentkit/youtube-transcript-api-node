@@ -459,9 +459,9 @@ export class GetYouTubeTranscript {
 
   /**
    * A channel's daily subscribers, total views and video count, oldest first.
-   * Tracking starts the first time anyone looks a channel up, so a new
-   * channel returns an empty `points` list and fills in one point per day
-   * from then on. 1 credit.
+   * Tracking starts the first time anyone looks a channel up: for a channel
+   * not tracked before, this call records today's numbers as the first point,
+   * and one point is added per day from then on. 1 credit.
    */
   getChannelHistory(params: GetChannelHistoryParams): Promise<ChannelHistoryData> {
     return this.get<ChannelHistoryData>("/channel/history", {
