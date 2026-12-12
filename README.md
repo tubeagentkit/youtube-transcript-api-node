@@ -271,6 +271,8 @@ try {
 
 `UPSTREAM_UNAVAILABLE` (503, a temporary problem reaching YouTube) and `UPSTREAM_TIMEOUT` (504, YouTube did not answer within 25 seconds) are safe to retry with back-off. The API sends no `Retry-After` header for them, and they are never charged. The SDK does not retry for you.
 
+`UPSTREAM_RATE_LIMITED` (429) is a temporary capacity limit on our side, unrelated to your key's plan limit. It shares the 429 status with `RATE_LIMITED` (your plan's per-minute limit), so branch on `err.code`, not the status. Retry it with back-off; it sends no `Retry-After` header (only `RATE_LIMITED` does) and is never charged.
+
 ## API coverage
 
 | Method | Endpoint | Credits |
