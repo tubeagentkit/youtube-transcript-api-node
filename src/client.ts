@@ -196,6 +196,8 @@ export class GetYouTubeTranscript {
   /**
    * Full transcript for one video, plus title/author/thumbnail metadata. 1 credit.
    * Pass `timestamps: true` to also get per-line `segments` (same credit).
+   * Pass `translate: 'es'` (any language code) to machine-translate it, same
+   * credit; the result adds `translated_to`.
    *
    * `mode: 'auto'` (captions if any, otherwise AI) or `mode: 'generate'`
    * (always AI) gives an AI speech-to-text transcript for videos without
@@ -224,6 +226,7 @@ export class GetYouTubeTranscript {
       v: params.v,
       language: params.language,
       timestamps: params.timestamps ? true : undefined,
+      translate: params.translate,
       mode: params.mode,
     });
     const parsed = body as { data?: TranscriptData | null; job?: TranscriptJob };

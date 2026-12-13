@@ -48,12 +48,23 @@ console.log(segments?.[0]); // { start: 3.96, duration: 4.56, text: "So, Reed, e
 
 Each segment is `{ start, duration, text }` with `start` and `duration` in seconds (exported as the `Segment` type).
 
+### Translation
+
+Pass `translate` to machine-translate the transcript into another language (same 1 credit). Each caption line is translated in place, so `segments` timings stay aligned. The result adds `translated_to`; `language_code` stays the source track. It can't be combined with `mode: "generate"` or `mode: "auto"`.
+
+```ts
+const result = await client.getTranscript({ v: "jNQXAC9IVRw", translate: "es", timestamps: true });
+
+console.log(result.translated_to, result.language_code); // "es" "en"
+```
+
 ### Where a transcript came from
 
 | Field | Meaning |
 | --- | --- |
 | `language_code` | The caption track actually returned |
 | `requested_language` | What you asked for. If it differs from `language_code`, YouTube didn't have that language |
+| `translated_to` | The language you passed in `translate`. Present only when you used it |
 | `caption_type` | `"manual"` (uploaded by the creator), `"auto"` (YouTube speech recognition), `"ai"` (an AI transcript, see below), or `null` if unknown |
 | `cached` | `true` when served from the stored copy rather than fetched from YouTube just now. Absent on AI transcripts |
 | `fetched_at` | ISO 8601 time it was fetched from YouTube |
@@ -277,7 +288,7 @@ try {
 
 | Method | Endpoint | Credits |
 | --- | --- | --- |
-| `getTranscript(params, options?)` | `GET /transcript` (optional `timestamps: true`, `mode`) | 1 (AI: 3 per minute of video) |
+| `getTranscript(params, options?)` | `GET /transcript` (optional `timestamps: true`, `translate`, `mode`) | 1 (AI: 3 per minute of video) |
 | `startTranscript(params)` | `GET /transcript`, without waiting for an AI job | 1 (AI: 3 per minute of video) |
 | `getTranscriptJob(params)` / `waitForTranscript(job)` | `GET /transcript/jobs` | free |
 | `getTranscriptLanguages(params)` | `GET /transcript/languages` | 1 credit |

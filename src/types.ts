@@ -51,6 +51,14 @@ export interface GetTranscriptParams {
    * param is only sent when this is `true`.
    */
   timestamps?: boolean;
+  /**
+   * Language code to machine-translate the transcript into, e.g. 'es', 'de',
+   * 'zh-CN'. Each caption line is translated in place, so `segments` timings
+   * stay aligned. The result adds `translated_to`; `language_code` stays the
+   * source track. Same 1 credit. Cannot be combined with `mode: 'generate'`
+   * or `mode: 'auto'`. Only sent when set.
+   */
+  translate?: string;
   /** See {@link TranscriptMode}. Defaults to 'native'. Only sent when set. */
   mode?: TranscriptMode;
 }
@@ -144,6 +152,8 @@ export interface TranscriptFields {
 export interface TranscriptData extends TranscriptFields {
   /** `true` when served from the stored copy rather than fetched from YouTube just now. Absent on AI transcripts. */
   cached?: boolean;
+  /** The language passed in `translate`. Present only when it was used; `language_code` stays the source track. */
+  translated_to?: string;
 }
 
 // ---------------------------------------------------------------------------

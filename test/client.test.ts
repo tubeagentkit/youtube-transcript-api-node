@@ -117,6 +117,19 @@ describe("GetYouTubeTranscript request construction", () => {
     expect(result.segments).toBeUndefined();
   });
 
+  it("sends translate and returns translated_to", async () => {
+    const body = { success: true, data: { video_id: "x", language_code: "en", translated_to: "zh-CN", title: "t", author_name: "a", author_url: "u", thumbnail_url: "th", transcript: "tr", word_count: 1 } };
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, body)).mockResolvedValueOnce(jsonResponse(200, body));
+
+    const result = await client.getTranscript({ v: "abc123", translate: "zh-CN", timestamps: true });
+    await client.startTranscript({ v: "abc123", translate: "es" });
+
+    expect(fetchMock.mock.calls[0][0]).toBe("https://getyoutubetranscript.com/api/v1/transcript?v=abc123&timestamps=true&translate=zh-CN");
+    expect(fetchMock.mock.calls[1][0]).toBe("https://getyoutubetranscript.com/api/v1/transcript?v=abc123&translate=es");
+    expect(result.translated_to).toBe("zh-CN");
+    expect(result.language_code).toBe("en");
+  });
+
   it("maps pageToken to page_token for search()", async () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(200, { success: true, data: { query: "lofi", video_results: [], continuation_token: "c_next" } }),
