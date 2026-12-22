@@ -284,6 +284,31 @@ try {
 
 `UPSTREAM_RATE_LIMITED` (429) is a temporary capacity limit on our side, unrelated to your key's plan limit. It shares the 429 status with `RATE_LIMITED` (your plan's per-minute limit), so branch on `err.code`, not the status. Retry it with back-off; it sends no `Retry-After` header (only `RATE_LIMITED` does) and is never charged.
 
+### Videos that cannot be read
+
+When a video has no transcript to return, the API answers 404 with a stable `code`, and the request is not charged:
+
+| The video | `err.code` |
+| --- | --- |
+| has captions turned off | `TRANSCRIPT_DISABLED` |
+| is age-restricted, private, members-only or removed | `VIDEO_UNAVAILABLE` |
+
+`VIDEO_UNAVAILABLE` is one code for all of those cases. `err.message` says which one when that is known, for example "This video is age-restricted, and YouTube only shows it to signed-in adults." The message is written for people and may be reworded, so branch on `err.code` and log or show `err.message`:
+
+```ts
+try {
+  const transcript = await client.getTranscript({ v: videoId });
+} catch (err) {
+  if (err instanceof GetYouTubeTranscriptError && (err.code === "TRANSCRIPT_DISABLED" || err.code === "VIDEO_UNAVAILABLE")) {
+    console.log(`skipping ${videoId}: ${err.message}`); // retrying right away will not help
+  } else {
+    throw err;
+  }
+}
+```
+
+A list of every code is in [YouTube transcript API errors explained](https://getyoutubetranscript.com/blog/youtube-transcript-api-errors-explained).
+
 ## "Transcript is disabled on this video", but only on your server?
 
 The free [`youtube-transcript`](https://www.npmjs.com/package/youtube-transcript) package sends requests to YouTube from your own server. YouTube often blocks cloud hosts such as Vercel, AWS Lambda, Render and Railway, so the same code works on your computer and fails after you deploy. You may see:
