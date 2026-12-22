@@ -284,6 +284,39 @@ try {
 
 `UPSTREAM_RATE_LIMITED` (429) is a temporary capacity limit on our side, unrelated to your key's plan limit. It shares the 429 status with `RATE_LIMITED` (your plan's per-minute limit), so branch on `err.code`, not the status. Retry it with back-off; it sends no `Retry-After` header (only `RATE_LIMITED` does) and is never charged.
 
+## "Transcript is disabled on this video", but only on your server?
+
+The free [`youtube-transcript`](https://www.npmjs.com/package/youtube-transcript) package sends requests to YouTube from your own server. YouTube often blocks cloud hosts such as Vercel, AWS Lambda, Render and Railway, so the same code works on your computer and fails after you deploy. You may see:
+
+- `YoutubeTranscriptDisabledError: Transcript is disabled on this video`, for a video that does have captions
+- `YoutubeTranscriptTooManyRequestError: YouTube is receiving too many requests from this IP`
+- an empty array and no error
+
+To keep that package, send its requests through a residential proxy: [how to do it, and what each error means](https://getyoutubetranscript.com/blog/youtube-transcript-npm-not-working). To switch to this SDK:
+
+```ts
+// before
+import { YoutubeTranscript } from "youtube-transcript";
+const lines = await YoutubeTranscript.fetchTranscript("jNQXAC9IVRw");
+
+// after
+import { GetYouTubeTranscript } from "@tubeagentkit/getyoutubetranscript";
+const client = new GetYouTubeTranscript({ apiKey: process.env.GYT_API_KEY! });
+const { segments = [] } = await client.getTranscript({
+  v: "jNQXAC9IVRw",
+  timestamps: true,
+});
+
+// same shape as before: milliseconds, called offset
+const lines = segments.map((s) => ({
+  text: s.text,
+  offset: s.start * 1000,
+  duration: s.duration * 1000,
+}));
+```
+
+The trade-off: this SDK needs an API key, and each transcript costs 1 credit. Failed requests are free.
+
 ## API coverage
 
 | Method | Endpoint | Credits |
