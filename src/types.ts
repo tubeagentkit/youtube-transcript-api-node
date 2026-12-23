@@ -748,6 +748,92 @@ export interface TikTokTranscriptData {
 }
 
 // ---------------------------------------------------------------------------
+// POST /files/transcribe, GET /files/transcript, GET /files
+// ---------------------------------------------------------------------------
+
+export interface TranscribeFileParams {
+  /** Direct https link to an audio or video file (not a web page, not a YouTube link). */
+  url: string;
+  /** Up to 200 characters. Defaults to the file name in the link. */
+  title?: string;
+  /** Language code spoken in the file, e.g. 'en'. Detected when left out. */
+  language?: string;
+  /**
+   * A Zapier callback address (https://hooks.zapier.com/... only). The
+   * finished or failed record is POSTed there once, in the same shape as
+   * `getFileTranscript`. Sent as `callback_url`.
+   */
+  callbackUrl?: string;
+}
+
+/**
+ * `awaiting_upload` and `uploading` only appear on files uploaded from the
+ * website or the MCP connector; a link from `transcribeFile` starts at `queued`.
+ */
+export type FileTranscriptStatus = "awaiting_upload" | "uploading" | "queued" | "running" | "done" | "failed";
+
+export interface TranscribeFileData {
+  transcript_id: string;
+  /** Always 'queued' when the job is accepted. */
+  status: FileTranscriptStatus;
+  [key: string]: unknown;
+}
+
+/** How `text` is laid out: plain text (default), timestamped lines, SRT or WebVTT. */
+export type FileTranscriptFormat = "text" | "timestamps" | "srt" | "vtt";
+
+export interface GetFileTranscriptParams {
+  /** The `transcript_id` from `transcribeFile`. */
+  id: string;
+  /** Defaults to 'text'. Only sent when set. */
+  format?: FileTranscriptFormat;
+}
+
+/** Why a file transcript failed, e.g. `NO_SPEECH`, `TOO_LONG` or `BAD_LINK`. */
+export interface FileTranscriptError {
+  code: string;
+  message: string;
+}
+
+/** One file transcript. Every field is always present; empty ones are `null`. */
+export interface FileTranscript {
+  transcript_id: string;
+  status: FileTranscriptStatus;
+  /** What an unfinished job is doing, e.g. "being transcribed". `null` once done or failed. */
+  status_text: string | null;
+  /** 'link' for `transcribeFile`, 'upload' for a file uploaded on the website or through the MCP connector. */
+  source: "upload" | "link";
+  title: string | null;
+  /** Language of the transcript, `null` until it is known. */
+  language: string | null;
+  /** Audio length in seconds, `null` until it is known. */
+  duration_seconds: number | null;
+  /** 0 until the transcript is finished, and 0 for a failed one. */
+  credits_charged: number;
+  created_at: string;
+  finished_at: string | null;
+  /** Set only when `status` is 'failed'. */
+  error: FileTranscriptError | null;
+  /** The whole transcript once `status` is 'done', otherwise `null`. */
+  text: string | null;
+  [key: string]: unknown;
+}
+
+export interface ListFileTranscriptsParams {
+  /** 'done': finished transcripts only, most recently finished first. Left out: every transcript, newest first. */
+  status?: "done";
+  /** 1-100, or at most 10 with `includeText`. Defaults to 20 (10 with `includeText`). */
+  limit?: number;
+  /** Add each transcript's `text`. Needs `status: 'done'`. Sent as `include_text`, only when `true`. */
+  includeText?: boolean;
+}
+
+export interface FileTranscriptsData {
+  transcripts: FileTranscript[];
+  [key: string]: unknown;
+}
+
+// ---------------------------------------------------------------------------
 // GET /credits (free)
 // ---------------------------------------------------------------------------
 

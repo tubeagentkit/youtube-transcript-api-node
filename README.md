@@ -147,6 +147,38 @@ export async function POST(request: Request) {
 }
 ```
 
+### Your own audio and video files
+
+`transcribeFile` makes a speech-to-text transcript of any audio or video file from a direct https link (a podcast episode, a meeting recording, a file in your own storage). Not a web page and not a YouTube link: use `getTranscript` for YouTube. It answers at once with a `transcript_id`; poll `getFileTranscript` (free) until `status` is `"done"` or `"failed"`.
+
+It costs 3 credits per minute of audio, rounded up, charged when the transcript is finished. A failed transcript is not charged. Files up to 2 GB or 4 hours.
+
+```ts
+const { transcript_id } = await client.transcribeFile({
+  url: "https://example.com/podcast/episode-12.mp3",
+  title: "Episode 12", // optional; language is detected when left out
+});
+
+let file = await client.getFileTranscript({ id: transcript_id });
+while (file.status !== "done" && file.status !== "failed") {
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+  file = await client.getFileTranscript({ id: transcript_id });
+}
+
+if (file.status === "done") console.log(file.duration_seconds, file.credits_charged, file.text);
+else console.log("failed:", file.error?.code); // e.g. NO_SPEECH, TOO_LONG, BAD_LINK
+```
+
+A failed transcript is not an exception: `getFileTranscript` returns it with `status: "failed"` and `error: { code, message }`. Pass `format: "timestamps"`, `"srt"` or `"vtt"` to get `text` in that layout instead of plain text. Every field of the record is always present and is `null` when empty.
+
+`listFileTranscripts()` lists every file transcript on the account (from any key, the website and the MCP connector), newest first. `{ status: "done" }` lists finished ones only, most recently finished first, and `includeText: true` adds their text (with `status: "done"` only, and `limit` at most 10):
+
+```ts
+const { transcripts } = await client.listFileTranscripts({ status: "done", limit: 10, includeText: true });
+```
+
+`callbackUrl` on `transcribeFile` takes a Zapier callback address (`https://hooks.zapier.com/...` only); the finished or failed record is POSTed there once.
+
 ## Command line
 
 The same API from a shell: `npm install -g @tubeagentkit/cli`, then `gyt login` and `gyt transcript <url>`. It is built on this SDK; see [tubeagentkit/youtube-transcript-cli](https://github.com/tubeagentkit/youtube-transcript-cli).
@@ -368,6 +400,9 @@ The trade-off: this SDK needs an API key, and each transcript costs 1 credit. Fa
 | `getVideoDetails(params)` | `GET /video` | 1 |
 | `getVideoComments(params)` | `GET /video/comments` (paginated) | 1 per page |
 | `getTikTokTranscript(params)` | `GET /tiktok/transcript` | 1 |
+| `transcribeFile(params)` | `POST /files/transcribe` (audio or video file link) | 3 per minute of audio, when finished |
+| `getFileTranscript(params)` | `GET /files/transcript` (optional `format`) | free |
+| `listFileTranscripts(params?)` | `GET /files` (optional `status`, `limit`, `includeText`) | free |
 | `getCredits()` | `GET /credits` | free |
 | `signup(email)` | `POST /signup` | free |
 | `verifySignup(email, otp)` | `POST /signup/verify` | free |

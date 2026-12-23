@@ -6,7 +6,8 @@
  *
  *   GYT_API_KEY=sk_live_... npm run test:live
  *
- * Only `getCredits` is free. Every other endpoint costs credits, so each is
+ * Only `getCredits`, `listFileTranscripts` and `getFileTranscript` are free.
+ * Every other endpoint costs credits, so each is
  * hit once, and only when explicitly opted into via GYT_RUN_PAID_TESTS=1, to
  * respect shared credit budgets in CI or shared test keys.
  */
@@ -49,6 +50,23 @@ describe.skipIf(!apiKey)("live integration", () => {
     expect(typeof data.rate_limit_per_minute).toBe("number");
     expect(typeof data.plan).toBe("string");
     expect(data.plan.length).toBeGreaterThan(0);
+  });
+
+  it("listFileTranscripts returns the account's file transcripts (free)", async () => {
+    const data = await client.listFileTranscripts({ limit: 5 });
+    expect(Array.isArray(data.transcripts)).toBe(true);
+    expect(data.transcripts.length).toBeLessThanOrEqual(5);
+    for (const item of data.transcripts) {
+      expect(typeof item.transcript_id).toBe("string");
+      expect(item.text).toBeNull();
+    }
+  });
+
+  it("getFileTranscript throws NOT_FOUND for an id not on the account (free)", async () => {
+    await expect(client.getFileTranscript({ id: "00000000-0000-4000-8000-000000000000" })).rejects.toMatchObject({
+      statusCode: 404,
+      code: "NOT_FOUND",
+    });
   });
 
   it.skipIf(!runPaid)(

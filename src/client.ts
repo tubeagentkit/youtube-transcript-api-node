@@ -17,10 +17,13 @@ import type {
   WaitForTranscriptOptions,
   ChannelVideosData,
   CreditsData,
+  FileTranscript,
+  FileTranscriptsData,
   GetChannelAboutParams,
   GetChannelBannerParams,
   GetChannelHistoryParams,
   GetChannelLatestParams,
+  GetFileTranscriptParams,
   GetPlaylistParams,
   GetRelatedVideosParams,
   GetTikTokTranscriptParams,
@@ -34,6 +37,7 @@ import type {
   ListChannelPlaylistsParams,
   ListChannelPostsParams,
   ListChannelVideosParams,
+  ListFileTranscriptsParams,
   PlaylistData,
   RelatedVideosData,
   ResolveChannelData,
@@ -43,6 +47,8 @@ import type {
   SearchParams,
   SignupResponse,
   TikTokTranscriptData,
+  TranscribeFileData,
+  TranscribeFileParams,
   TranscriptData,
   TranscriptJob,
   TranscriptJobResponse,
@@ -517,6 +523,51 @@ export class GetYouTubeTranscript {
    */
   getTikTokTranscript(params: GetTikTokTranscriptParams): Promise<TikTokTranscriptData> {
     return this.get<TikTokTranscriptData>("/tiktok/transcript", { url: params.url });
+  }
+
+  /**
+   * Start a speech-to-text transcript of an audio or video file from a direct
+   * https link (not a web page, not a YouTube link: use `getTranscript` for
+   * YouTube). Answers at once with a `transcript_id`; read the result with
+   * `getFileTranscript`. 3 credits per minute of audio, rounded up, charged
+   * when the transcript is finished; a failed transcript is not charged.
+   * Files up to 2 GB or 4 hours. A 400 `BAD_LINK` means the link was refused.
+   */
+  transcribeFile(params: TranscribeFileParams): Promise<TranscribeFileData> {
+    if (!params?.url) {
+      return Promise.reject(new Error("GetYouTubeTranscript.transcribeFile: `url` is required"));
+    }
+    return this.post<TranscribeFileData>("/files/transcribe", {
+      url: params.url,
+      title: params.title,
+      language: params.language,
+      callback_url: params.callbackUrl,
+    });
+  }
+
+  /**
+   * Status of one file transcript, and its whole `text` once `status` is
+   * 'done' (`format`: 'text', 'timestamps', 'srt' or 'vtt'). A failed
+   * transcript is returned, not thrown: `status: 'failed'` with `error`
+   * (e.g. `NO_SPEECH`, `TOO_LONG`, `BAD_LINK`). An unknown id is a 404
+   * `NOT_FOUND`. Free.
+   */
+  getFileTranscript(params: GetFileTranscriptParams): Promise<FileTranscript> {
+    return this.get<FileTranscript>("/files/transcript", { id: params.id, format: params.format });
+  }
+
+  /**
+   * The account's file transcripts, from every key, the website and the MCP
+   * connector, newest first. `status: 'done'` lists finished ones only, most
+   * recently finished first; add `includeText: true` for their text (limit
+   * at most 10 then). `text` is `null` otherwise. Free.
+   */
+  listFileTranscripts(params: ListFileTranscriptsParams = {}): Promise<FileTranscriptsData> {
+    return this.get<FileTranscriptsData>("/files", {
+      status: params.status,
+      limit: params.limit,
+      include_text: params.includeText ? true : undefined,
+    });
   }
 
   /** Remaining credit balance, plan, and rate limit for this key. Free. */
