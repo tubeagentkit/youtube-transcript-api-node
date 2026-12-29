@@ -346,10 +346,11 @@ A list of every code is in [YouTube transcript API errors explained](https://get
 The free [`youtube-transcript`](https://www.npmjs.com/package/youtube-transcript) package sends requests to YouTube from your own server. YouTube often blocks cloud hosts such as Vercel, AWS Lambda, Render and Railway, so the same code works on your computer and fails after you deploy. You may see:
 
 - `YoutubeTranscriptDisabledError: Transcript is disabled on this video`, for a video that does have captions
+- `YoutubeTranscriptVideoUnavailableError: The video is no longer available`, for a video that plays fine
 - `YoutubeTranscriptTooManyRequestError: YouTube is receiving too many requests from this IP`
 - an empty array and no error
 
-To keep that package, send its requests through a residential proxy: [how to do it, and what each error means](https://getyoutubetranscript.com/blog/youtube-transcript-npm-not-working). To switch to this SDK:
+To keep that package, send its requests through a residential proxy: [how to do it, and what each error means](https://getyoutubetranscript.com/blog/youtube-transcript-npm-not-working). The [error reference on GitHub](https://github.com/tubeagentkit/youtube-transcript-errors#javascript-youtube-transcript-on-npm) has a script that reproduces them. To switch to this SDK:
 
 ```ts
 // before
