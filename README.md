@@ -322,10 +322,15 @@ When a video has no transcript to return, the API answers 404 with a stable `cod
 
 | The video | `err.code` |
 | --- | --- |
-| has captions turned off | `TRANSCRIPT_DISABLED` |
+| has no captions, or has them turned off | `TRANSCRIPT_DISABLED` |
+| is a live stream or premiere that has not ended | `TRANSCRIPT_DISABLED`, with a `reason` |
 | is age-restricted, private, members-only or removed | `VIDEO_UNAVAILABLE` |
 
-`VIDEO_UNAVAILABLE` is one code for all of those cases. When YouTube states the cause, the error body also has a `reason` field, `err.body?.reason`: `private`, `age_restricted`, `members_only` or `removed`. It is missing when the cause is not stated (region-blocked videos, for example). `err.message` is written for people and may be reworded, so branch on `err.code` and `reason`, and log or show `err.message`:
+`VIDEO_UNAVAILABLE` is one code for all of those cases. When YouTube states the cause, the error body also has a `reason` field, `err.body?.reason`: `private`, `age_restricted`, `members_only` or `removed`. It is missing when the cause is not stated (region-blocked videos, for example).
+
+A stream that has not ended has the same field: `live_now` or `upcoming`. Try it again after it has ended. New captions can take hours: [how long they took on streams we measured](https://github.com/tubeagentkit/awesome-youtube-transcripts#how-long-does-youtube-take-to-add-automatic-captions-to-a-new-video-or-live-stream).
+
+`err.message` is written for people and may be reworded, so branch on `err.code` and `reason`, and log or show `err.message`:
 
 ```ts
 try {
