@@ -705,7 +705,10 @@ export interface VideoComment {
   text: string;
   /** Rounded label, e.g. "73K". */
   likes?: string;
+  /** Number of replies. */
   replies?: number;
+  /** Present when the comment has replies. Pass it as `continuation`, with the same `v`, to read the first ones (up to 10). */
+  replies_next_page_token?: string;
   [key: string]: unknown;
 }
 

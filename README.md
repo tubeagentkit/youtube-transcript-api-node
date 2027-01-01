@@ -291,6 +291,17 @@ while (comments.has_more && comments.continuation_token) {
 }
 ```
 
+To read the replies to a comment, pass its `replies_next_page_token` as `continuation`. You get the first ones, up to 10, for 1 credit:
+
+```ts
+const page = await client.getVideoComments({ v: "dQw4w9WgXcQ" });
+const top = page.comments.find((comment) => comment.replies_next_page_token);
+if (top) {
+  const replies = await client.getVideoComments({ v: "dQw4w9WgXcQ", continuation: top.replies_next_page_token });
+  for (const reply of replies.comments) console.log(reply.channel?.handle, reply.text);
+}
+```
+
 Each call is 1 credit. The dislike numbers are estimates: YouTube no longer publishes dislikes, so `getVideoDislikes` always returns `estimated: true`.
 
 `getTikTokTranscript` throws a 404 with code `TRANSCRIPT_NOT_FOUND` when the video has no captions or does not exist; that call is not charged.
