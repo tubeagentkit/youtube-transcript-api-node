@@ -59,6 +59,7 @@ import type {
   VideoDetailsData,
   VideoDislikesData,
 } from "./types.js";
+import { VERSION } from "./version.js";
 
 const DEFAULT_BASE_URL = "https://getyoutubetranscript.com/api/v1";
 
@@ -104,6 +105,17 @@ async function request<T>(
   return parsed as T;
 }
 
+/**
+ * Names this package in our server logs. Only under Node (and runtimes that act like it): in a browser an extra
+ * header on a cross-site request needs the server's permission, and the request would fail without it.
+ */
+function withUserAgent(headers: RequestInit["headers"]): RequestInit["headers"] {
+  const { process } = globalThis as { process?: { versions?: { node?: string } } };
+  if (!process?.versions?.node) return headers;
+  // Stays a plain object: a caller's own `fetch` may read the headers by name.
+  return { "User-Agent": `getyoutubetranscript-node/${VERSION}`, ...(headers as Record<string, string>) };
+}
+
 /** Like `request`, but returns the whole parsed body and the response (for 202s and headers). */
 async function send(
   fetchImpl: typeof fetch,
@@ -112,7 +124,7 @@ async function send(
 ): Promise<{ response: Response; body: unknown }> {
   let response: Response;
   try {
-    response = await fetchImpl(url, init);
+    response = await fetchImpl(url, { ...init, headers: withUserAgent(init.headers) });
   } catch (cause) {
     throw new GetYouTubeTranscriptError(
       0,

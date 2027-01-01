@@ -457,6 +457,8 @@ Other ways to use the [GetYouTubeTranscript API](https://getyoutubetranscript.co
 - [youtube-transcript-cursor-plugin](https://github.com/tubeagentkit/youtube-transcript-cursor-plugin): YouTube Transcript Cursor plugin bundling the MCP server, skills, commands and a research agent
 - [n8n-nodes-getyoutubetranscript](https://github.com/tubeagentkit/n8n-nodes-getyoutubetranscript): YouTube transcript n8n community node, also usable as an AI Agent tool
 
+Requests carry the package name and version in the `User-Agent` header, for example `getyoutubetranscript-node/0.7.1` (not in browsers). The package sends no other usage data.
+
 ## License
 
 MIT © tubeagentkit
