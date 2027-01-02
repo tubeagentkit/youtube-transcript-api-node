@@ -41,7 +41,8 @@ export interface GetTranscriptParams {
   /** YouTube video URL (full or short) or an 11-character video ID. */
   v: string;
   /**
-   * Caption language code, e.g. 'en', 'es'. Defaults to 'en'. With an AI
+   * Caption language code, e.g. 'en', 'es'. Defaults to 'en'. 'original' =
+   * the language spoken in the video, not a dub or a translation. With an AI
    * `mode`, the language spoken in the video; omit it to use the video's own
    * audio language.
    */
@@ -132,6 +133,17 @@ export interface TranscriptFields {
   language_code: string;
   /** What was asked for. Differs from `language_code` when YouTube didn't have that language. */
   requested_language: string;
+  /**
+   * The language spoken in the video. Another code than `language_code` means
+   * the text is a dub or a translation. Absent when YouTube does not say, or
+   * when the choice of captions did not depend on it.
+   */
+  original_language?: string;
+  /**
+   * Present only when the text is automatic captions and the video has them in
+   * other languages too, e.g. ['en', 'ko']: it is then probably dubbed.
+   */
+  automatic_caption_languages?: string[];
   caption_type: CaptionType;
   title: string;
   author_name: string;
@@ -187,7 +199,7 @@ export interface TranscriptLanguagesData {
 export interface CreateBatchParams {
   /** 1-100 video URLs or 11-character IDs. Duplicates are fetched once. */
   videos: string[];
-  /** Caption language code for every video. Defaults to 'en'. */
+  /** Caption language code for every video, or 'original' for the language spoken in each. Defaults to 'en'. */
   language?: string;
   /** Include per-line `segments` in the results. */
   timestamps?: boolean;
